@@ -1,0 +1,51 @@
+{
+  "name": "barys-tol-desktop",
+  "version": "1.0.0",
+  "description": "Barys & Tól Cursor — Electron desktop overlay & Studio wrapper",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis portable",
+    "dist:mac": "electron-builder --mac dmg"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "kz.barystol.cursor",
+    "productName": "Barys & Tol Cursor",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "web/**/*"
+    ],
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ],
+      "artifactName": "Barys-Tol-Cursor-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "mac": {
+      "category": "public.app-category.entertainment",
+      "target": [
+        { "target": "dmg", "arch": ["universal"] }
+      ],
+      "artifactName": "Barys-Tol-Cursor-${version}-mac.${ext}"
+    },
+    "dmg": {
+      "title": "Barys & Tol Cursor"
+    }
+  }
+}

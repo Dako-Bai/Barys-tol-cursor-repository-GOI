@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Barys &amp; Tól">
+  <rect width="512" height="512" rx="112" fill="#1C4E80"/>
+  <circle cx="256" cy="270" r="168" fill="#FFFFFF" opacity="0.14"/>
+  <!-- Ears -->
+  <circle cx="170" cy="176" r="46" fill="#FFFFFF"/>
+  <circle cx="342" cy="176" r="46" fill="#FFFFFF"/>
+  <circle cx="170" cy="178" r="24" fill="#F2B8C6"/>
+  <circle cx="342" cy="178" r="24" fill="#F2B8C6"/>
+  <!-- Fluffy Head -->
+  <ellipse cx="256" cy="262" rx="128" ry="110" fill="#F4F6F9"/>
+  <ellipse cx="256" cy="262" rx="116" ry="98" fill="#FFFFFF"/>
+  <!-- Rosettes -->
+  <ellipse cx="256" cy="196" rx="16" ry="11" fill="none" stroke="#6B7280" stroke-width="7"/>
+  <ellipse cx="198" cy="216" rx="12" ry="9" fill="none" stroke="#6B7280" stroke-width="6"/>
+  <ellipse cx="314" cy="216" rx="12" ry="9" fill="none" stroke="#6B7280" stroke-width="6"/>
+  <!-- Eyes -->
+  <circle cx="212" cy="264" r="22" fill="#4BA3C7"/>
+  <circle cx="300" cy="264" r="22" fill="#4BA3C7"/>
+  <circle cx="215" cy="264" r="12" fill="#17181C"/>
+  <circle cx="303" cy="264" r="12" fill="#17181C"/>
+  <circle cx="207" cy="256" r="6" fill="#FFFFFF"/>
+  <circle cx="295" cy="256" r="6" fill="#FFFFFF"/>
+  <!-- Cheeks -->
+  <ellipse cx="178" cy="294" rx="18" ry="10" fill="#F5BAC8" opacity="0.72"/>
+  <ellipse cx="334" cy="294" rx="18" ry="10" fill="#F5BAC8" opacity="0.72"/>
+  <!-- Nose & Smile -->
+  <path d="M244 288 Q256 280 268 288 Q256 302 244 288 Z" fill="#17181C"/>
+  <path d="M236 304 Q256 322 276 304" fill="none" stroke="#17181C" stroke-width="7" stroke-linecap="round"/>
+  <!-- Tumar diamond pendant -->
+  <polygon points="256,372 288,424 224,424" fill="#1D6FD6" stroke="#FFFFFF" stroke-width="8" stroke-linejoin="round"/>
+  <circle cx="256" cy="404" r="6" fill="#F6C945"/>
+</svg>

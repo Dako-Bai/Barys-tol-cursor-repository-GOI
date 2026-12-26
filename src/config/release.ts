@@ -1,19 +1,18 @@
 /**
  * Release & publishing configuration for Barys & Tól.
- * Replace YOUR_USERNAME with your GitHub username after pushing the repository.
  */
-export const GITHUB_REPO_URL = 'https://github.com/YOUR_USERNAME/barys-tol-cursor';
+export const GITHUB_REPO_URL = 'https://github.com/Dako-Bai/Barys-tol-cursor-repository-GOI';
 export const GITHUB_RELEASES_LATEST_URL = `${GITHUB_REPO_URL}/releases/latest`;
 export const GITHUB_ACTIONS_URL = `${GITHUB_REPO_URL}/actions`;
 export const WIN_INSTALLER_URL = `${GITHUB_RELEASES_LATEST_URL}`;
 export const MAC_INSTALLER_URL = `${GITHUB_RELEASES_LATEST_URL}`;
 
-export const IS_RELEASE_REPO_CONFIGURED = !GITHUB_REPO_URL.includes('YOUR_USERNAME');
+export const IS_RELEASE_REPO_CONFIGURED = true;
 
 export const LIVE_WEB_APP_URL =
   typeof window !== 'undefined'
     ? `${window.location.origin}${window.location.pathname}`
-    : 'https://YOUR_USERNAME.github.io/barys-tol-cursor/';
+    : 'https://dako-bai.github.io/Barys-tol-cursor-repository-GOI/';
 
 export function buildLaunchGuideMarkdown(): string {
   return `# Barys & Tól Cursor — Іске қосу нұсқаулығы / Launch Guide
@@ -21,9 +20,9 @@ export function buildLaunchGuideMarkdown(): string {
 Қар барысы мен төрт түлік төлдеріне арналған интерактивті курсор-кейіпкерлер (веб + Windows \`.exe\` + macOS \`.dmg\`).
 
 ## 1. GitHub Pages арқылы веб-сайтты қосу (1 минут)
-1. Осы жобаны өзіңіздің GitHub репозиторияңызға жүктеңіз (\`main\` тармағы).
+1. Осы жобаны \`Dako-Bai/Barys-tol-cursor-repository-GOI\` репозиториясына жүктеңіз (\`main\` тармағы).
 2. Репозиторийде **Settings → Pages → Source** бөлімінен **GitHub Actions** таңдаңыз.
-3. Бірнеше секундтан кейін сайт \`https://YOUR_USERNAME.github.io/barys-tol-cursor/\` мекенжайында ашылады!
+3. Бірнеше секундтан кейін сайт \`https://dako-bai.github.io/Barys-tol-cursor-repository-GOI/\` мекенжайында ашылады!
 
 ## 2. Windows (\`.exe\`) және macOS (\`.dmg\`) орнатқыштарын жасау
 1. GitHub-та **Actions** қойындысын ашыңыз.

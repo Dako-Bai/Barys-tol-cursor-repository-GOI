@@ -48,7 +48,7 @@ const COPY = {
     macMeta: '.dmg (Apple Silicon & Intel)',
     openRelease: 'Жүктеу',
     notConfiguredHint:
-      'Ескерту: GitHub сілтемесі әзірге үлгі күйінде (src/config/release.ts файлында YOUR_USERNAME ауыстырыңыз). Actions арқылы бір батырмамен .exe/.dmg жинауға болады.',
+      'GitHub Actions арқылы бір батырмамен .exe/.dmg орнатқыштарын жинауға болады.',
     openActions: 'GitHub Actions ашу',
     securityTitle: 'Қолтаңбасыз еркін жинақ туралы ескерту',
     securityWin: 'Windows SmartScreen: «More info» → «Run anyway».',
@@ -82,7 +82,7 @@ const COPY = {
     macMeta: '.dmg (Apple Silicon & Intel)',
     openRelease: 'Download',
     notConfiguredHint:
-      'Note: The GitHub URL is currently a placeholder (replace YOUR_USERNAME in src/config/release.ts). Run GitHub Actions to build .exe/.dmg installers in the cloud.',
+      'Run GitHub Actions to build .exe/.dmg installers in the cloud.',
     openActions: 'Open GitHub Actions',
     securityTitle: 'Unsigned community build notice',
     securityWin: 'Windows SmartScreen: "More info" → "Run anyway".',

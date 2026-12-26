@@ -18,9 +18,9 @@ An interactive animated desktop/web cursor companion studio featuring the snow l
 
 ## 1. GitHub Pages-ке жариялау (1 минут)
 
-1. Жобаны өзіңіздің GitHub репозиторияңызға жүктеңіз (`main` тармағына).
+1. Жобаны [`Dako-Bai/Barys-tol-cursor-repository-GOI`](https://github.com/Dako-Bai/Barys-tol-cursor-repository-GOI) репозиториясына жүктеңіз (`main` тармағына).
 2. Репозиторийде **Settings → Pages → Build and deployment → Source** бөлімінде **GitHub Actions** таңдаңыз.
-3. `src/config/release.ts` файлындағы `YOUR_USERNAME` орнына өз GitHub атыңызды жазып қойыңыз.
+3. Сайт автоматты түрде [https://dako-bai.github.io/Barys-tol-cursor-repository-GOI/](https://dako-bai.github.io/Barys-tol-cursor-repository-GOI/) мекенжайында жарияланады.
 4. `main` тармағына push жасаған сайын `.github/workflows/pages.yml` сайтты автоматты түрде жаңартады!
 
 ---

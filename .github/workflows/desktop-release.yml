@@ -40,7 +40,8 @@ jobs:
           node-version: 20
 
       - name: Install root web dependencies
-        run: npm ci || npm install
+        shell: bash
+        run: if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
 
       - name: Build web app into dist/
         run: npm run build

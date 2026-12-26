@@ -27,6 +27,12 @@ import {
   stepPoseSpring,
 } from '../engine/poseSpring';
 import { drawPetCharacter } from '../engine/renderer';
+import {
+  getInspirationText,
+  type InspirationItem,
+  type InspirationSettings,
+} from '../engine/inspiration';
+import { soundEngine } from '../engine/sound';
 import type {
   CharacterStyle,
   Language,
@@ -34,6 +40,7 @@ import type {
   SoundReactionPrefs,
   ToyKind,
 } from '../engine/types';
+import { InspirationStudioPanel } from './InspirationStudioPanel';
 import { StyleThumbnail } from './StyleThumbnail';
 
 interface StudioProps {
@@ -62,6 +69,10 @@ interface StudioProps {
   onExport: () => void;
   onImport: (file: File) => void;
   onReset: () => void;
+  inspirationSettings: InspirationSettings;
+  onInspirationChange: (next: InspirationSettings) => void;
+  onPreviewWhisper: (item?: InspirationItem) => void;
+  onNotify: (msg: string) => void;
 }
 
 export function Studio({
@@ -90,11 +101,15 @@ export function Studio({
   onExport,
   onImport,
   onReset,
+  inspirationSettings,
+  onInspirationChange,
+  onPreviewWhisper,
+  onNotify,
 }: StudioProps) {
   const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const [activeTab, setActiveTab] = useState<'style' | 'cursor'>('style');
+  const [activeTab, setActiveTab] = useState<'style' | 'cursor' | 'focus'>('style');
   const [previewPose, setPreviewPose] = useState<PetPose>('idle');
   const [showBones, setShowBones] = useState(false);
   const [animSpeed, setAnimSpeed] = useState(1.0);
@@ -129,14 +144,46 @@ export function Studio({
   });
   const timeRef = useRef(0);
   const poseSpringRef = useRef(createPoseSpringState());
+  const prevSpeciesRef = useRef<CharacterStyle['species']>(style.species);
+  const entryBurstRef = useRef<{
+    active: boolean;
+    elapsed: number;
+    duration: number;
+    color: string;
+  }>({
+    active: false,
+    elapsed: 0,
+    duration: 0.85,
+    color: style.accessoryColor || '#1C4E80',
+  });
 
   useEffect(() => {
     styleRef.current = style;
-    impulsePoseSpring(poseSpringRef.current, {
-      scaleYVel: 2.2,
-      scaleXVel: -1.6,
-      earVel: 3.4,
-    });
+    const speciesChanged = prevSpeciesRef.current !== style.species;
+    if (speciesChanged) {
+      prevSpeciesRef.current = style.species;
+      impulsePoseSpring(poseSpringRef.current, {
+        bodyYVel: -185,
+        scaleYVel: 4.8,
+        scaleXVel: -3.2,
+        headAngleVel: 4.6,
+        earVel: 6.8,
+        tailVel: 4.8,
+      });
+      entryBurstRef.current = {
+        active: true,
+        elapsed: 0,
+        duration: 0.85,
+        color: style.accessoryColor || '#1C4E80',
+      };
+      soundEngine.playVoice(style.species);
+    } else {
+      impulsePoseSpring(poseSpringRef.current, {
+        scaleYVel: 2.2,
+        scaleXVel: -1.6,
+        earVel: 3.4,
+      });
+    }
   }, [style]);
   useEffect(() => {
     if (poseRef.current !== previewPose) {
@@ -220,14 +267,54 @@ export function Studio({
         speedRef.current,
       );
 
+      // Species-switch joyful ripple ring (behind) + sparkle burst VFX (in front) — zero shadowBlur
+      const burst = entryBurstRef.current;
+      let entryScalePop = 1;
+      let entryLiftY = 0;
+      let burstP = -1;
+      if (burst.active) {
+        burst.elapsed += dt || 0.016;
+        const p = Math.min(1, burst.elapsed / burst.duration);
+        if (p >= 1) {
+          burst.active = false;
+        } else {
+          burstP = p;
+          const decay = Math.exp(-5.4 * p);
+          entryScalePop = 1 - 0.16 * decay * Math.cos(14 * p);
+          entryLiftY = -Math.sin(Math.min(1, p * 2.1) * Math.PI) * 18 * decay;
+
+          const cx = w * 0.5;
+          const cy = h * 0.74;
+          const ringR = 28 + p * 82;
+          const ringAlpha = (1 - p) * (1 - p) * 0.56;
+
+          ctx.save();
+          ctx.globalAlpha = ringAlpha;
+          ctx.strokeStyle = burst.color;
+          ctx.lineWidth = Math.max(1, 3.4 * (1 - p));
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + 4, ringR, ringR * 0.34, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          const r2 = 18 + p * 60;
+          ctx.globalAlpha = ringAlpha * 0.72;
+          ctx.strokeStyle = '#F59E0B';
+          ctx.lineWidth = Math.max(1, 2.2 * (1 - p));
+          ctx.beginPath();
+          ctx.ellipse(cx, cy - 30, r2, r2 * 0.62, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
       drawPetCharacter(ctx, { ...styleRef.current, scale: 1 }, {
         x: w * 0.5,
-        y: h * 0.76,
+        y: h * 0.76 + entryLiftY,
         facing: facingRef.current,
         pose: poseRef.current,
         time,
         poseElapsed: poseElapsedRef.current,
-        scaleMultiplier: 1.98 * (0.68 + styleRef.current.scale * 0.28),
+        scaleMultiplier: 1.98 * (0.68 + styleRef.current.scale * 0.28) * entryScalePop,
         turnBias: turnBiasRef.current,
         blink: Math.sin(time * 0.9) > 0.96 ? 1 : 0,
         rollSpin: time * 7,
@@ -239,6 +326,38 @@ export function Studio({
         showBones: bonesRef.current,
         showHotspot: false,
       });
+
+      // Foreground sparkle stars popping radially around the new species
+      if (burstP >= 0) {
+        const cx = w * 0.5;
+        const cy = h * 0.74;
+        const sparkleCount = 8;
+        ctx.save();
+        for (let i = 0; i < sparkleCount; i++) {
+          const angle = (i / sparkleCount) * Math.PI * 2 - Math.PI * 0.5 + burstP * 0.55;
+          const dist = 38 + burstP * (56 + (i % 2) * 18);
+          const sx = cx + Math.cos(angle) * dist * 1.15;
+          const sy = cy - 46 + Math.sin(angle) * dist * 0.72 - burstP * 20;
+          const sr = (i % 2 === 0 ? 6.2 : 4.2) * (1 - burstP * 0.65);
+          ctx.globalAlpha = (1 - burstP) * 0.95;
+          ctx.fillStyle =
+            i % 3 === 0 ? '#F59E0B' : i % 3 === 1 ? burst.color : '#38BDF8';
+          ctx.beginPath();
+          for (let k = 0; k < 4; k++) {
+            const a = (k * Math.PI) / 2;
+            const ox = sx + Math.cos(a) * sr;
+            const oy = sy + Math.sin(a) * sr;
+            const ix = sx + Math.cos(a + Math.PI / 4) * sr * 0.34;
+            const iy = sy + Math.sin(a + Math.PI / 4) * sr * 0.34;
+            if (k === 0) ctx.moveTo(ox, oy);
+            else ctx.lineTo(ox, oy);
+            ctx.lineTo(ix, iy);
+          }
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
     };
 
     const loop = (ts: number) => {
@@ -575,9 +694,10 @@ export function Studio({
             <button
               type="button"
               role="tab"
+              data-testid="studio-tab-cursor"
               aria-selected={activeTab === 'cursor'}
               onClick={() => setActiveTab('cursor')}
-              className={`px-4 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+              className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'cursor'
                   ? 'bg-white text-[#17181C] shadow-xs'
                   : 'text-[#5B606A] hover:text-[#17181C]'
@@ -585,9 +705,36 @@ export function Studio({
             >
               {t.tabCursor}
             </button>
+            <button
+              type="button"
+              role="tab"
+              data-testid="studio-tab-focus"
+              aria-selected={activeTab === 'focus'}
+              onClick={() => setActiveTab('focus')}
+              className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer whitespace-nowrap ${
+                activeTab === 'focus'
+                  ? 'bg-white text-[#17181C] shadow-xs'
+                  : 'text-[#5B606A] hover:text-[#17181C]'
+              }`}
+            >
+              {lang === 'kk' ? 'Шабыт' : 'Focus'}
+            </button>
           </div>
 
-          {activeTab === 'style' ? (
+          {activeTab === 'focus' ? (
+            <InspirationStudioPanel
+              settings={inspirationSettings}
+              lang={lang}
+              onChange={onInspirationChange}
+              onPreviewWhisper={(item) => {
+                onPreviewWhisper(item);
+                if (item) {
+                  onNotify(getInspirationText(item, lang));
+                }
+              }}
+              onNotify={onNotify}
+            />
+          ) : activeTab === 'style' ? (
             <div className="space-y-5">
               {/* Name */}
               <div className="space-y-1.5">
@@ -616,7 +763,10 @@ export function Studio({
                       <button
                         key={sp}
                         type="button"
-                        onClick={() => onSelectSpecies(sp)}
+                        onClick={() => {
+                          soundEngine.unlock();
+                          onSelectSpecies(sp);
+                        }}
                         className={`h-8 px-2.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           active
                             ? 'bg-[#1C4E80] text-white border-[#1C4E80]'

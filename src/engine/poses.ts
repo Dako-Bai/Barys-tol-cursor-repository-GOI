@@ -812,96 +812,121 @@ export function applySpeciesSignature(
 
   switch (species) {
     case 'barys': {
-      // Extra-plush flowing tail balance & stealthy crouch on pounce
-      out.tailCurl += Math.sin(time * 1.9) * 0.12;
+      // Extra-plush flowing snow leopard tail balance, graceful feline stride, stealth pounce crouch
+      out.tailCurl += Math.sin(time * 1.9) * 0.14;
       if (pose === 'pounce') {
-        out.bodyY += 2.2;
-        out.tailAngle -= 0.15;
-      }
-      if (pose === 'walk' || pose === 'run') {
-        out.bodyAngle *= 0.85; // graceful feline poise
+        out.bodyY += 2.6;
+        out.tailAngle -= 0.18;
+      } else if (pose === 'idle') {
+        out.tailAngle += Math.sin(time * 1.4) * 0.06;
+      } else if (pose === 'walk' || pose === 'run') {
+        out.bodyAngle *= 0.82;
       }
       break;
     }
 
     case 'qulyn': {
-      // Lively prancing trot (жорға) with bouncy knee lift & tossing mane
+      // Lively proud prancing trot (жорға) with high knee lift, tossing mane & happy tail swish
       if (pose === 'walk' || pose === 'run') {
         const prance = Math.abs(Math.sin(time * (pose === 'run' ? 16.5 : 10.5)));
-        out.bodyY -= prance * 2.2;
-        out.airHeight += prance * 2.2;
-        out.pawFL.y -= prance * 3.5;
-        out.pawBR.y -= prance * 3.0;
-        out.headAngle -= prance * 0.1;
-        out.maneSway *= 1.45;
-      } else if (pose === 'happyHop' || pose === 'talk') {
-        out.maneSway = Math.sin(time * 12) * 1.1;
+        out.bodyY -= prance * 2.5;
+        out.airHeight += prance * 2.4;
+        out.pawFL.y -= prance * 3.9;
+        out.pawBR.y -= prance * 3.4;
+        out.headAngle -= prance * 0.12;
+        out.maneSway *= 1.55;
+        out.tailAngle += Math.sin(time * 9.5) * 0.18;
+      } else if (pose === 'happyHop' || pose === 'talk' || pose === 'wave') {
+        out.maneSway = Math.sin(time * 12) * 1.25;
+        out.headAngle -= 0.06;
+      } else if (pose === 'idle') {
+        out.maneSway = Math.sin(time * 2.1) * 0.25;
+        out.tailAngle += Math.sin(time * 2.6) * 0.08;
       }
       break;
     }
 
     case 'bota': {
-      // Soft rocking swaying gait & gentle long-neck bob
-      const sway = Math.sin(time * 4.2);
-      if (pose === 'walk' || pose === 'idle') {
-        out.bodyAngle += sway * 0.04;
-        out.headX += sway * 1.3;
-        out.headY += Math.cos(time * 4.2) * 1.1;
+      // Gentle desert ship rocking sway, serene long-neck bob & cushioned bounce
+      const sway = Math.sin(time * 3.8);
+      if (pose === 'walk' || pose === 'idle' || pose === 'sit') {
+        out.bodyAngle += sway * 0.045;
+        out.headX += sway * 1.45;
+        out.headY += Math.cos(time * 3.8) * 1.25;
+        out.headAngle += sway * 0.05;
       }
       if (pose === 'happyHop') {
-        // Cushioned soft bounce
-        out.bodyY += 2.5;
-        out.scaleX = lerp(out.scaleX, 1.04, 0.25);
-        out.scaleY = lerp(out.scaleY, 0.96, 0.25);
+        out.bodyY += 2.2;
+        out.scaleX = lerp(out.scaleX, 1.06, 0.28);
+        out.scaleY = lerp(out.scaleY, 0.94, 0.28);
+      } else if (pose === 'talk') {
+        out.headY -= Math.abs(Math.sin(time * 7)) * 1.5;
       }
       break;
     }
 
     case 'buzau': {
-      // Enthusiastic chunky bouncy trot & cute head-butt nudge on digTap / sniff
-      if (pose === 'walk') {
-        const chunk = Math.abs(Math.sin(time * 11.5));
-        out.scaleX *= 1.04;
-        out.scaleY *= 0.96;
-        out.bodyY -= chunk * 1.5;
-      } else if (pose === 'digTap' || pose === 'sniff') {
-        const butt = Math.max(0, Math.sin(time * 10));
-        out.headX += butt * 3.2;
+      // Enthusiastic chunky bouncy calf trot, floppy ear bob & playful forehead nudge
+      if (pose === 'walk' || pose === 'run') {
+        const chunk = Math.abs(Math.sin(time * (pose === 'run' ? 14 : 11.2)));
+        out.scaleX *= 1.045;
+        out.scaleY *= 0.955;
+        out.bodyY -= chunk * 1.8;
+        out.earLeftAngle += Math.sin(time * 11) * 0.14;
+        out.earRightAngle -= Math.sin(time * 11) * 0.14;
+      } else if (pose === 'digTap' || pose === 'sniff' || pose === 'talk') {
+        const butt = Math.max(0, Math.sin(time * 9.5));
+        out.headX += butt * 3.4;
         out.headAngle += butt * 0.18;
+      } else if (pose === 'idle') {
+        // Gentle content chew-bob
+        out.headY += Math.sin(time * 2.8) * 0.55;
       }
       break;
     }
 
     case 'qozy': {
-      // Extra-springy boing-boing pronk hops (all 4 paws leave ground together!)
+      // Extra-springy boing-boing pronk hops (қос аяқтап секіру) & plush cloud wool jiggle
       if (pose === 'walk' || pose === 'run' || pose === 'happyHop') {
-        const pronk = Math.abs(Math.sin(time * (pose === 'walk' ? 9.5 : 13)));
-        out.bodyY -= pronk * 4.2;
-        out.airHeight += pronk * 4.2;
-        out.maneSway = Math.sin(time * 16) * 0.9; // soft wool jiggle
+        const pronk = Math.abs(Math.sin(time * (pose === 'walk' ? 9.5 : 13.5)));
+        out.bodyY -= pronk * 4.6;
+        out.airHeight += pronk * 4.6;
+        out.maneSway = Math.sin(time * 16.5) * 1.05;
+        out.tailAngle += Math.sin(time * 18) * 0.25;
+      } else if (pose === 'idle') {
+        out.maneSway = Math.sin(time * 2.4) * 0.18;
+        out.tailAngle += Math.sin(time * 4.8) * 0.12;
       }
       break;
     }
 
     case 'laq': {
-      // Agile mischievous zigzag spring jump & quick playful horn-tilt nod
+      // Agile mischievous zigzag kid jump, lively horn-tilt nod & perky ear flick
       if (pose === 'happyHop' || pose === 'pounce') {
-        out.bodyX += Math.sin(time * 11) * 3.2;
-        out.headAngle += Math.sin(time * 14) * 0.18;
+        out.bodyX += Math.sin(time * 11.5) * 3.6;
+        out.headAngle += Math.sin(time * 14.5) * 0.22;
+        out.tailAngle += Math.sin(time * 16) * 0.24;
       } else if (pose === 'idle' || pose === 'curiousTilt') {
-        out.headAngle += Math.sin(time * 3.2) * 0.05;
+        out.headAngle += Math.sin(time * 3.4) * 0.065;
+        out.tailAngle += Math.sin(time * 5.2) * 0.1;
+      } else if (pose === 'walk' || pose === 'run') {
+        const skip = Math.abs(Math.sin(time * 14));
+        out.airHeight += skip * 1.8;
+        out.bodyY -= skip * 1.8;
       }
       break;
     }
 
     case 'cat': {
-      // Sleek classic spine-arch stretch & fast flicking tail tip
+      // Sleek classic spine-arch stretch & fast whisking tail tip
       if (pose === 'stretch') {
-        out.bodyAngle = 0.3;
-        out.bodyY -= 2.2;
+        out.bodyAngle = 0.32;
+        out.bodyY -= 2.4;
       }
       if (pose === 'idle' || pose === 'sit') {
-        out.tailAngle += Math.sin(time * 6.5) * 0.12;
+        out.tailAngle += Math.sin(time * 6.8) * 0.14;
+      } else if (pose === 'purr') {
+        out.tailCurl += Math.sin(time * 4.5) * 0.12;
       }
       break;
     }

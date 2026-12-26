@@ -53,11 +53,16 @@ import {
   drawToy,
   drawVolumePillBar,
 } from '../engine/renderer';
+import {
+  getInspirationText,
+  type InspirationItem,
+} from '../engine/inspiration';
 import { soundEngine } from '../engine/sound';
-import type { CharacterStyle, PetPose, ToyKind } from '../engine/types';
+import type { CharacterStyle, Language, PetPose, ToyKind } from '../engine/types';
 
 interface StageProps {
   style: CharacterStyle;
+  lang: Language;
   t: Translations;
   globalActive: boolean;
   soundMuted: boolean;
@@ -68,6 +73,11 @@ interface StageProps {
   onSleepAfterChange: (sec: number) => void;
   preferredToy: ToyKind;
   onPreferredToyChange: (kind: ToyKind) => void;
+  activeWhisper?: InspirationItem | null;
+  whisperKey?: number;
+  whisperQuietMode?: boolean;
+  onDismissWhisper?: () => void;
+  onNextWhisper?: () => void;
 }
 
 const SKELETON_ROWS = [
@@ -87,6 +97,7 @@ const SKELETON_ROWS = [
 
 export function Stage({
   style,
+  lang,
   t,
   globalActive,
   soundMuted,
@@ -97,6 +108,11 @@ export function Stage({
   onSleepAfterChange,
   preferredToy,
   onPreferredToyChange,
+  activeWhisper,
+  whisperKey = 0,
+  whisperQuietMode = false,
+  onDismissWhisper,
+  onNextWhisper,
 }: StageProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const toyCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -160,6 +176,16 @@ export function Stage({
     sleepRef.current = sleepAfterSec;
     stateRef.current.sleepAfterSec = sleepAfterSec;
   }, [sleepAfterSec]);
+
+  useEffect(() => {
+    if (!activeWhisper || whisperKey === 0 || whisperQuietMode) return;
+    const state = stateRef.current;
+    if (state.pose !== 'sleep' && !state.isDragging) {
+      triggerWave(state);
+      setActivePose(state.pose);
+    }
+    soundEngine.playWhisperChime();
+  }, [activeWhisper, whisperKey, whisperQuietMode]);
 
   useEffect(() => {
     return () => {
@@ -912,6 +938,44 @@ export function Stage({
             {soundMuted ? '0%' : `${Math.round(volume * 100)}%`}
           </span>
         </div>
+
+        {/* z-20: Calm, non-blocking Inspiration whisper pill */}
+        {activeWhisper && (
+          <div
+            data-testid="stage-whisper-card"
+            onPointerDown={(e) => e.stopPropagation()}
+            className="absolute bottom-18 left-3.5 right-3.5 sm:bottom-3.5 sm:right-auto sm:max-w-[380px] z-20 flex items-start gap-2.5 px-3 py-2.5 rounded-xl bg-white/95 backdrop-blur-sm border border-[#DFE1E6] shadow-sm transition-all"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#1C4E80] shrink-0 mt-0.5" />
+            <p className="flex-1 min-w-0 text-xs text-[#17181C] leading-snug">
+              {getInspirationText(activeWhisper, lang)}
+            </p>
+            <div className="flex items-center gap-0.5 shrink-0">
+              {onNextWhisper && (
+                <button
+                  type="button"
+                  onClick={onNextWhisper}
+                  aria-label={lang === 'kk' ? 'Келесі' : 'Next'}
+                  title={lang === 'kk' ? 'Келесі' : 'Next'}
+                  className="w-6 h-6 rounded-md flex items-center justify-center text-[#5B606A] hover:text-[#1C4E80] hover:bg-[#F2F7FF] transition-colors cursor-pointer"
+                >
+                  <RotateCw className="w-3 h-3" />
+                </button>
+              )}
+              {onDismissWhisper && (
+                <button
+                  type="button"
+                  onClick={onDismissWhisper}
+                  aria-label={lang === 'kk' ? 'Жабу' : 'Dismiss'}
+                  title={lang === 'kk' ? 'Жабу' : 'Dismiss'}
+                  className="w-6 h-6 rounded-md flex items-center justify-center text-[#7C828D] hover:text-[#17181C] hover:bg-[#F2F3F5] transition-colors cursor-pointer"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* z-15: Toys canvas strictly ABOVE cards (z-10) and BELOW pet rig (z-30) */}
         <canvas

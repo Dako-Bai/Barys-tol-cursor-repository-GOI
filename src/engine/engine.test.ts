@@ -45,6 +45,14 @@ import {
   stepPoseSpring,
 } from './poseSpring';
 import { buildRig } from './rig';
+import {
+  createDefaultInspirationSettings,
+  getEligibleInspirations,
+  parseInspirationImport,
+  pickNextInspiration,
+  serializeInspirationItems,
+  validateInspirationItem,
+} from './inspiration';
 
 test('all 7 required characters exist with valid hex colors, belly/accessory fields, and bilingual names', () => {
   const expected = ['barys', 'qulyn', 'bota', 'buzau', 'qozy', 'laq', 'cat'];
@@ -321,3 +329,40 @@ test('PoseSpringState smoothly interpolates rapid pose interruptions without pop
   assert.ok(Math.abs(settled.bodyY - sleepTarget.bodyY) < 1.5);
 });
 
+test('inspiration settings validate, filter, rotate without immediate repeat, and round-trip JSON', () => {
+  const defaults = createDefaultInspirationSettings();
+  assert.equal(defaults.enabled, true);
+  assert.ok(defaults.items.length >= 10);
+
+  const custom = validateInspirationItem({
+    id: 'c1',
+    text: { kk: 'Алға, бәрі жақсы болады!', en: 'Keep going, you got this!' },
+    category: 'encouragement',
+    enabled: true,
+    createdAt: 42,
+  });
+  assert.ok(custom);
+  assert.equal(custom.category, 'encouragement');
+  assert.equal(validateInspirationItem({ id: '', text: 'hi' }), null);
+  assert.equal(validateInspirationItem({ id: 'x', text: '   ' }), null);
+
+  const first = pickNextInspiration(defaults, null, () => 0);
+  assert.ok(first);
+  const second = pickNextInspiration(defaults, first.id, () => 0);
+  assert.ok(second);
+  assert.notEqual(second.id, first.id);
+
+  // Category filter
+  const onlyFocus = { ...defaults, activeCategories: ['focus' as const] };
+  const pool = getEligibleInspirations(onlyFocus);
+  assert.ok(pool.length > 0 && pool.every((i) => i.category === 'focus'));
+
+  // Serialization round-trip
+  const json = serializeInspirationItems([custom]);
+  const imported = parseInspirationImport(json);
+  assert.ok(imported);
+  assert.equal(imported.length, 1);
+  assert.equal(imported[0].text.kk, 'Алға, бәрі жақсы болады!');
+  assert.equal(imported[0].builtIn, false);
+  assert.equal(parseInspirationImport('{bad'), null);
+});

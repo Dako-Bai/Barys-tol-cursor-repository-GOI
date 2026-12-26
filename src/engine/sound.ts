@@ -245,38 +245,56 @@ class SoundEngine {
     this.playTone(210, 410, 0.08, 'triangle', 0.11, 0, 'toy');
   }
 
+  public playWhisperChime(): void {
+    this.playTone(587, 659, 0.14, 'sine', 0.055, 0, 'voice');
+    this.playTone(880, 987, 0.22, 'sine', 0.04, 0.08, 'voice');
+  }
+
   public playVoice(species: SpeciesId): void {
     switch (species) {
       case 'barys':
-        this.playTone(430, 620, 0.14, 'triangle', 0.13, 0, 'voice');
-        this.playTone(620, 360, 0.18, 'sine', 0.12, 0.12, 'voice');
+        // Silky snowy purr-chirp: gentle breathy rise then soft settle
+        this.playTone(360, 560, 0.12, 'triangle', 0.11, 0, 'voice');
+        this.playTone(560, 410, 0.16, 'sine', 0.1, 0.1, 'voice');
+        this.playTone(120, 145, 0.22, 'triangle', 0.045, 0, 'voice');
         break;
       case 'qulyn':
-        this.playTone(540, 780, 0.09, 'triangle', 0.11, 0, 'voice');
-        this.playTone(760, 640, 0.08, 'triangle', 0.1, 0.08, 'voice');
-        this.playTone(640, 520, 0.14, 'sine', 0.1, 0.15, 'voice');
+        // Joyful bright foal whinny trill ("и-го-го")
+        this.playTone(580, 860, 0.08, 'triangle', 0.095, 0, 'voice');
+        this.playTone(840, 690, 0.075, 'sine', 0.09, 0.07, 'voice');
+        this.playTone(790, 610, 0.075, 'triangle', 0.085, 0.14, 'voice');
+        this.playTone(620, 490, 0.13, 'sine', 0.085, 0.21, 'voice');
         break;
       case 'bota':
-        this.playTone(190, 235, 0.24, 'sine', 0.15, 0, 'voice');
-        this.playTone(235, 175, 0.24, 'triangle', 0.1, 0.2, 'voice');
+        // Warm cozy baby camel hum-bleat ("бүү-үү")
+        this.playTone(175, 225, 0.2, 'sine', 0.13, 0, 'voice');
+        this.playTone(225, 195, 0.14, 'triangle', 0.09, 0.16, 'voice');
+        this.playTone(195, 155, 0.24, 'sine', 0.1, 0.26, 'voice');
         break;
       case 'buzau':
-        this.playTone(165, 210, 0.18, 'triangle', 0.15, 0, 'voice');
-        this.playTone(210, 155, 0.26, 'sawtooth', 0.055, 0.16, 'voice');
+        // Soft rounded warm calf moo ("мө-өө")
+        this.playTone(150, 198, 0.22, 'triangle', 0.12, 0, 'voice');
+        this.playTone(198, 178, 0.16, 'sine', 0.11, 0.18, 'voice');
+        this.playTone(178, 142, 0.26, 'triangle', 0.09, 0.3, 'voice');
         break;
       case 'qozy':
-        this.playTone(390, 450, 0.09, 'triangle', 0.12, 0, 'voice');
-        this.playTone(450, 380, 0.09, 'triangle', 0.11, 0.09, 'voice');
-        this.playTone(420, 340, 0.12, 'triangle', 0.09, 0.18, 'voice');
+        // Sweet trembling lamb bleat ("мә-әә") with authentic gentle vibrato pulses
+        this.playTone(395, 448, 0.07, 'triangle', 0.1, 0, 'voice');
+        this.playTone(448, 392, 0.065, 'triangle', 0.095, 0.065, 'voice');
+        this.playTone(435, 385, 0.065, 'triangle', 0.09, 0.125, 'voice');
+        this.playTone(415, 355, 0.12, 'sine', 0.085, 0.185, 'voice');
         break;
       case 'laq':
-        this.playTone(520, 620, 0.08, 'triangle', 0.11, 0, 'voice');
-        this.playTone(610, 490, 0.08, 'triangle', 0.1, 0.07, 'voice');
-        this.playTone(560, 450, 0.11, 'sine', 0.09, 0.14, 'voice');
+        // Cheerful crisp rising kid goat chirp ("ме-е!")
+        this.playTone(510, 690, 0.075, 'triangle', 0.105, 0, 'voice');
+        this.playTone(675, 595, 0.06, 'triangle', 0.09, 0.07, 'voice');
+        this.playTone(620, 745, 0.11, 'sine', 0.085, 0.125, 'voice');
         break;
       case 'cat':
-        this.playTone(480, 740, 0.14, 'sine', 0.13, 0, 'voice');
-        this.playTone(740, 440, 0.22, 'sine', 0.12, 0.12, 'voice');
+        // Sweet curving feline meow ("мя-у")
+        this.playTone(470, 760, 0.13, 'sine', 0.11, 0, 'voice');
+        this.playTone(760, 560, 0.14, 'triangle', 0.07, 0.11, 'voice');
+        this.playTone(560, 420, 0.18, 'sine', 0.095, 0.2, 'voice');
         break;
     }
   }

@@ -38,6 +38,7 @@ declare global {
 interface DesktopOverlayModeProps {
   style: CharacterStyle;
   sleepAfterSec: number;
+  whisperText?: string | null;
 }
 
 /**
@@ -47,10 +48,12 @@ interface DesktopOverlayModeProps {
 export function DesktopOverlayMode({
   style,
   sleepAfterSec,
+  whisperText = null,
 }: DesktopOverlayModeProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const styleRef = useRef<CharacterStyle>(style);
   const sleepRef = useRef<number>(sleepAfterSec);
+  const whisperRef = useRef<string | null>(whisperText);
   const [overlayVisible, setOverlayVisible] = useState(true);
 
   useEffect(() => {
@@ -60,6 +63,10 @@ export function DesktopOverlayMode({
   useEffect(() => {
     sleepRef.current = sleepAfterSec;
   }, [sleepAfterSec]);
+
+  useEffect(() => {
+    whisperRef.current = whisperText;
+  }, [whisperText]);
 
   useEffect(() => {
     const prevHtmlBg = document.documentElement.style.background;
@@ -227,8 +234,9 @@ export function DesktopOverlayMode({
       }
 
       drawParticles(ctx, state.particles);
-      if (state.speechText) {
-        drawSpeechBubble(ctx, state.speechText, state.x, state.y, state.facing);
+      const bubbleText = state.speechText || whisperRef.current;
+      if (bubbleText) {
+        drawSpeechBubble(ctx, bubbleText, state.x, state.y, state.facing);
       }
 
       rafId = requestAnimationFrame(frame);

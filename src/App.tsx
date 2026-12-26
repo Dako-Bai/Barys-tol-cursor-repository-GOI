@@ -21,6 +21,14 @@ import {
   validateStyleObject,
 } from './engine/characters';
 import { I18N } from './engine/i18n';
+import {
+  getInspirationText,
+  loadInspirationSettings,
+  pickNextInspiration,
+  saveInspirationSettings,
+  type InspirationItem,
+  type InspirationSettings,
+} from './engine/inspiration';
 import { soundEngine } from './engine/sound';
 import type {
   CharacterStyle,
@@ -123,6 +131,11 @@ export default function App() {
   });
   const [toast, setToast] = useState<string | null>(null);
   const [downloadOpen, setDownloadOpen] = useState(false);
+  const [inspirationSettings, setInspirationSettings] = useState<InspirationSettings>(
+    loadInspirationSettings,
+  );
+  const [activeWhisper, setActiveWhisper] = useState<InspirationItem | null>(null);
+  const [whisperKey, setWhisperKey] = useState(0);
   const [routeHash, setRouteHash] = useState<string>(() =>
     typeof window !== 'undefined' ? window.location.hash : '',
   );
@@ -186,6 +199,43 @@ export default function App() {
       // ignore
     }
   }, [draftStyle.id]);
+
+  useEffect(() => {
+    saveInspirationSettings(inspirationSettings);
+  }, [inspirationSettings]);
+
+  const showWhisper = (explicitItem?: InspirationItem) => {
+    const next =
+      explicitItem ?? pickNextInspiration(inspirationSettings, activeWhisper?.id ?? null);
+    if (!next) return;
+    setActiveWhisper(next);
+    setWhisperKey((k) => k + 1);
+  };
+
+  // Periodic gentle whisper scheduler
+  useEffect(() => {
+    if (!inspirationSettings.enabled || !inspirationSettings.showInStage) {
+      return;
+    }
+    const ms = Math.max(15000, inspirationSettings.intervalSec * 1000);
+    const id = window.setInterval(() => {
+      const next = pickNextInspiration(inspirationSettings, null);
+      if (next) {
+        setActiveWhisper(next);
+        setWhisperKey((k) => k + 1);
+      }
+    }, ms);
+    return () => window.clearInterval(id);
+  }, [inspirationSettings]);
+
+  // Auto-fade active whisper gently after 6.5s
+  useEffect(() => {
+    if (!activeWhisper) return;
+    const id = window.setTimeout(() => {
+      setActiveWhisper(null);
+    }, 6500);
+    return () => window.clearTimeout(id);
+  }, [activeWhisper, whisperKey]);
 
   // Global hotkey: Alt+Shift+C toggles global pet cursor overlay
   useEffect(() => {
@@ -348,7 +398,17 @@ export default function App() {
   };
 
   if (routeHash === '#overlay') {
-    return <DesktopOverlayMode style={draftStyle} sleepAfterSec={sleepAfterSec} />;
+    return (
+      <DesktopOverlayMode
+        style={draftStyle}
+        sleepAfterSec={sleepAfterSec}
+        whisperText={
+          inspirationSettings.enabled && !inspirationSettings.quietMode && activeWhisper
+            ? getInspirationText(activeWhisper, lang)
+            : null
+        }
+      />
+    );
   }
 
   return (
@@ -437,6 +497,7 @@ export default function App() {
         <div id="stage" className="scroll-mt-20">
           <Stage
             style={draftStyle}
+            lang={lang}
             t={t}
             globalActive={globalActive}
             soundMuted={soundMuted}
@@ -450,6 +511,11 @@ export default function App() {
             onSleepAfterChange={setSleepAfterSec}
             preferredToy={preferredToy}
             onPreferredToyChange={setPreferredToy}
+            activeWhisper={inspirationSettings.showInStage ? activeWhisper : null}
+            whisperKey={whisperKey}
+            whisperQuietMode={inspirationSettings.quietMode}
+            onDismissWhisper={() => setActiveWhisper(null)}
+            onNextWhisper={() => showWhisper()}
           />
         </div>
 
@@ -486,6 +552,18 @@ export default function App() {
             onExport={handleExport}
             onImport={handleImport}
             onReset={handleReset}
+            inspirationSettings={inspirationSettings}
+            onInspirationChange={(next) => {
+              setInspirationSettings(next);
+              if (!next.enabled || !next.showInStage) {
+                setActiveWhisper(null);
+              }
+            }}
+            onPreviewWhisper={(item) => {
+              soundEngine.unlock();
+              showWhisper(item);
+            }}
+            onNotify={showToast}
           />
         </div>
       </main>
